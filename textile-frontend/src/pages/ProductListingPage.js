@@ -39,7 +39,7 @@ function ProductListingPage() {
     if (searchQuery) {
       dispatch(searchProducts({ ...params, keyword: searchQuery }));
     } else if (categoryId) {
-      dispatch(getProductsByCategory(categoryId, params));
+      dispatch(getProductsByCategory({ categoryId, ...params }));
     } else {
       dispatch(getProducts(params));
     }

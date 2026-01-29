@@ -81,6 +81,23 @@ export const searchProducts = createAsyncThunk(
   }
 );
 
+export const getProductsByCategory = createAsyncThunk(
+  'products/getByCategory',
+  async ({ categoryId, ...params }, thunkAPI) => {
+    try {
+      return await productService.getProductsByCategory(categoryId, params);
+    } catch (error) {
+      const message =
+        (error.response &&
+          error.response.data &&
+          error.response.data.message) ||
+        error.message ||
+        error.toString();
+      return thunkAPI.rejectWithValue(message);
+    }
+  }
+);
+
 export const productSlice = createSlice({
   name: 'products',
   initialState,
@@ -131,6 +148,21 @@ export const productSlice = createSlice({
         state.products = action.payload.content;
         state.totalPages = action.payload.totalPages;
         state.currentPage = action.payload.number;
+      })
+      .addCase(getProductsByCategory.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(getProductsByCategory.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isSuccess = true;
+        state.products = action.payload.content;
+        state.totalPages = action.payload.totalPages;
+        state.currentPage = action.payload.number;
+      })
+      .addCase(getProductsByCategory.rejected, (state, action) => {
+        state.isLoading = false;
+        state.isError = true;
+        state.message = action.payload;
       });
   },
 });
